@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Gestor de Tareas</h1>
+        
+        <!-- Formulario para agregar nueva tarea -->
+        <form action="{{ url_for('agregar') }}" method="POST" class="form-tarea">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    name="texto_tarea" 
+                    placeholder="Escribe una nueva tarea..." 
+                    required
+                    class="input-tarea"
+                >
+                <button type="submit" class="btn-agregar">Agregar</button>
+            </div>
+        </form>
+
+        <!-- Lista de tareas -->
+        <div class="lista-tareas">
+            {% if tareas %}
+                {% for tarea in tareas %}
+                    <div class="tarea-item">
+                        {% if tarea['hecho'] %}
+                            <s>{{ tarea['texto'] }}</s>
+                        {% else %}
+                            {{ tarea['texto'] }} <a href="/completar/{{ tarea['id'] }}">[Completar]</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="sin-tareas">No hay tareas. ¡Agrega una nueva!</p>
+            {% endif %}
+        </div>
+
+        <!-- Contador de tareas -->
+        {% if tareas %}
+            <div class="contador">
+                <span>
+                    Total: {{ tareas|length }} 
+                    {% if tareas|length == 1 %}tarea{% else %}tareas{% endif %}
+                </span>
+                <span>
+                    Completadas: {{ tareas|selectattr("hecho")|list|length }}
+                </span>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
